@@ -3,6 +3,10 @@
 
 The **University Knowledge Base (UKB)** is a state-of-the-art RAG platform designed to serve as the unified source of truth for campus rules, policies, and circulars. It features a tri-tier integrity system that prevents contradictions, redundant document processing with real-time feedback, and a secure multi-role ecosystem for Students, Contributors, and Administrators.
 
+🔗 **Sample MVP Demo**
+
+https://gowthamvanjimuthu-cyber.github.io/University_kb/
+
 ---
 
 ## 🚀 Key Features
