@@ -1,0 +1,1378 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090e1b">
+<meta name="description" content="University Knowledge Base - AI-powered university information assistant using RAG, ChromaDB and LangGraph.">
+<title>University Knowledge Base | AI Assistant</title>
+
+<style>
+:root {
+    --bg: #090e1b;
+    --panel: #111a2b;
+    --panel2: #172238;
+    --border: #26344c;
+    --text: #e8eef9;
+    --muted: #8b9bb5;
+    --blue: #648cff;
+    --cyan: #42d5d0;
+    --green: #4ade80;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 250px;
+    background: #0d1525;
+    border-right: 1px solid var(--border);
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px 30px;
+}
+
+.logo-icon {
+    width: 43px;
+    height: 43px;
+    background: linear-gradient(135deg,#547cff,#29c7c7);
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.logo h2 {
+    font-size: 16px;
+}
+
+.logo small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.nav-title {
+    color: #64758e;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    padding: 15px 12px 9px;
+    font-weight: 700;
+}
+
+.nav-btn {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    color: #a5b4cc;
+    border: none;
+    border-radius: 9px;
+    padding: 12px;
+    text-align: left;
+    font-size: 13px;
+    margin: 3px 0;
+    transition: .2s;
+}
+
+.nav-btn:hover, .nav-btn.active {
+    background: #1b2c48;
+    color: white;
+}
+
+.nav-btn.active {
+    border-left: 3px solid var(--blue);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.sidebar-bottom p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.online {
+    color: var(--green);
+    font-size: 11px;
+    margin-top: 10px;
+}
+
+/* MAIN */
+
+.main {
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    min-height: 75px;
+    border-bottom: 1px solid var(--border);
+    padding: 15px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.topbar h1 {
+    font-size: 19px;
+}
+
+.topbar p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status {
+    color: var(--green);
+    background: #143225;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #294a77;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.content {
+    padding: 30px;
+    max-width: 1450px;
+    margin: auto;
+}
+
+/* NOTICE */
+
+.demo-notice {
+    padding: 12px 16px;
+    background: #302817;
+    border: 1px solid #715a2d;
+    color: #f5d58c;
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+/* WELCOME */
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* STATS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 19px;
+    border-radius: 13px;
+}
+
+.stat-card .icon {
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.stat-card h3 {
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* LAYOUT */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: minmax(0,1.8fr) minmax(240px,1fr);
+    gap: 20px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.card-heading h3 {
+    font-size: 15px;
+}
+
+.tag {
+    font-size: 10px;
+    padding: 5px 9px;
+    border-radius: 15px;
+    color: var(--cyan);
+    background: #14363c;
+}
+
+/* CHAT */
+
+.chat-area {
+    min-height: 390px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-messages {
+    flex: 1;
+    min-height: 220px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 5px 0;
+}
+
+.message {
+    display: flex;
+    gap: 11px;
+    margin-bottom: 20px;
+}
+
+.message-icon {
+    width: 31px;
+    height: 31px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: #253b60;
+}
+
+.message.user .message-icon {
+    background: #24574e;
+}
+
+.message-body {
+    background: #17243a;
+    padding: 12px 14px;
+    border-radius: 4px 12px 12px 12px;
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 90%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.message.user .message-body {
+    background: #203a55;
+}
+
+.message.user {
+    flex-direction: row-reverse;
+}
+
+.chat-input {
+    display: flex;
+    gap: 9px;
+    border: 1px solid var(--border);
+    padding: 7px;
+    border-radius: 11px;
+    background: #0c1525;
+}
+
+.chat-input input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    padding: 10px;
+    font-size: 13px;
+}
+
+.send-btn {
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 0 17px;
+    border-radius: 8px;
+}
+
+.send-btn:hover {
+    background: #4774ec;
+}
+
+/* QUICK QUESTIONS */
+
+.quick-questions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.quick-questions button {
+    background: #17243a;
+    color: #b9c9e2;
+    border: 1px solid var(--border);
+    padding: 8px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.quick-questions button:hover {
+    border-color: var(--blue);
+    color: white;
+}
+
+/* FILTERS */
+
+.filters {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+}
+
+.filters select {
+    width: 100%;
+    background: #101a2c;
+    color: #d9e4f4;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 11px;
+}
+
+/* DOCUMENTS */
+
+.document {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.document:last-child {
+    border-bottom: none;
+}
+
+.doc-icon {
+    font-size: 23px;
+}
+
+.document-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.document-info h4 {
+    font-size: 12px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.document-info p {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.verified {
+    font-size: 10px;
+    color: var(--green);
+    white-space: nowrap;
+}
+
+/* FEATURES */
+
+.feature {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.feature:last-child {
+    border: none;
+}
+
+.feature strong {
+    font-size: 12px;
+}
+
+.feature p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 5px;
+}
+
+/* PAGES */
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.page-intro {
+    margin-bottom: 20px;
+}
+
+.page-intro h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.page-intro p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.action-btn {
+    background: var(--blue);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    padding: 10px 15px;
+    font-size: 12px;
+}
+
+.action-btn.secondary {
+    background: #20334e;
+}
+
+.action-btn:hover {
+    opacity: .85;
+}
+
+.empty-state {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 30px 10px;
+    text-align: center;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64758e;
+    font-size: 11px;
+    border-top: 1px solid var(--border);
+    margin-top: 25px;
+}
+
+footer a {
+    color: var(--cyan);
+    text-decoration: none;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1000px) {
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:650px) {
+    .sidebar {
+        width: 65px;
+        padding: 20px 7px;
+    }
+
+    .logo {
+        padding: 0 3px 25px;
+    }
+
+    .logo-text,
+    .nav-title,
+    .nav-label,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .nav-btn {
+        justify-content: center;
+        padding: 13px 5px;
+        font-size: 18px;
+    }
+
+    .topbar {
+        padding: 14px;
+    }
+
+    .topbar h1 {
+        font-size: 15px;
+    }
+
+    .status {
+        display: none;
+    }
+
+    .content {
+        padding: 17px;
+    }
+
+    .welcome h2 {
+        font-size: 22px;
+    }
+
+    .stats {
+        gap: 9px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+    .stat-card h3 {
+        font-size: 21px;
+    }
+
+    .filters {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">🎓</div>
+        <div class="logo-text">
+            <h2>University KB</h2>
+            <small>Knowledge Intelligence</small>
+        </div>
+    </div>
+
+    <div class="nav-title">WORKSPACE</div>
+
+    <button class="nav-btn active" data-page="student">
+        <span>💬</span><span class="nav-label">Student Search</span>
+    </button>
+
+    <button class="nav-btn" data-page="documents">
+        <span>📚</span><span class="nav-label">Documents</span>
+    </button>
+
+    <button class="nav-btn" data-page="contributor">
+        <span>📤</span><span class="nav-label">Contributor Portal</span>
+    </button>
+
+    <div class="nav-title">MANAGEMENT</div>
+
+    <button class="nav-btn" data-page="admin">
+        <span>🛠️</span><span class="nav-label">Admin Panel</span>
+    </button>
+
+    <button class="nav-btn" data-page="architecture">
+        <span>🧠</span><span class="nav-label">Architecture</span>
+    </button>
+
+    <div class="sidebar-bottom">
+        <p><strong>University Knowledge Base</strong></p>
+        <p>AI-powered information retrieval through verified university documents.</p>
+        <div class="online">● Frontend demo active</div>
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+<header class="topbar">
+    <div>
+        <h1 id="top-title">Student Knowledge Assistant</h1>
+        <p>University Knowledge Base / AI-powered information system</p>
+    </div>
+
+    <div class="top-actions">
+        <div class="status">● Demo Mode</div>
+        <div class="avatar">UK</div>
+    </div>
+</header>
+
+
+<div class="content">
+
+<div class="demo-notice">
+    ⚠ DEMONSTRATION VERSION: This GitHub Pages interface is a frontend prototype.
+    Live university document retrieval, ChromaDB and AI-generated answers require
+    connection to the Python backend.
+</div>
+
+
+<!-- STUDENT PAGE -->
+
+<section class="page active" id="student">
+
+    <div class="welcome">
+        <h2>Welcome to University KB 👋</h2>
+        <p>
+            Your intelligent university knowledge assistant.
+            Explore academic policies, handbooks, circulars and university information.
+        </p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <div class="icon">📄</div>
+            <h3>5</h3>
+            <p>Sample document types</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon">🧩</div>
+            <h3>800</h3>
+            <p>Configured chunk size</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon">🔍</div>
+            <h3>5</h3>
+            <p>Top retrieval results</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon">🛡️</div>
+            <h3>RBAC</h3>
+            <p>Role-based access control</p>
+        </div>
+
+    </div>
+
+
+    <div class="dashboard">
+
+        <div>
+
+            <div class="card">
+
+                <div class="card-heading">
+                    <h3>💬 Ask University KB</h3>
+                    <span class="tag">AI Assistant Demo</span>
+                </div>
+
+                <div class="chat-area">
+
+                    <div class="chat-messages" id="messages">
+
+                        <div class="message">
+                            <div class="message-icon">🤖</div>
+                            <div class="message-body">
+                                Hello! Welcome to University Knowledge Base.
+
+                                I can demonstrate how a university knowledge assistant
+                                interface works.
+
+                                Choose a suggested question or type your query below.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <form class="chat-input" id="chat-form">
+                        <input
+                            type="text"
+                            id="user-input"
+                            placeholder="Ask about university information..."
+                            autocomplete="off"
+                            required
+                        >
+                        <button class="send-btn" type="submit">Send ➤</button>
+                    </form>
+
+                    <div class="quick-questions">
+                        <button type="button" data-question="Tell me about university policies">University Policies</button>
+                        <button type="button" data-question="Explain examination rules">Exam Rules</button>
+                        <button type="button" data-question="What are the available scholarships?">Scholarships</button>
+                        <button type="button" data-question="How does document verification work?">Document Verification</button>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-heading">
+                    <h3>🔎 Search Filters</h3>
+                    <span class="tag">Demo</span>
+                </div>
+
+                <div class="filters">
+
+                    <select id="topic-filter">
+                        <option value="all">All Topics</option>
+                        <option>Academic</option>
+                        <option>Examination</option>
+                        <option>Scholarship</option>
+                        <option>Events</option>
+                    </select>
+
+                    <select id="department-filter">
+                        <option value="all">All Departments</option>
+                        <option>CSE</option>
+                        <option>AI & DS</option>
+                        <option>ECE</option>
+                    </select>
+
+                    <select id="year-filter">
+                        <option value="all">All Years</option>
+                        <option>2024</option>
+                        <option>2023</option>
+                        <option>2022</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div>
+
+            <div class="card">
+
+                <div class="card-heading">
+                    <h3>📚 Knowledge Sources</h3>
+                    <span class="tag">Sample records</span>
+                </div>
+
+                <div class="document">
+                    <div class="doc-icon">📕</div>
+                    <div class="document-info">
+                        <h4>University Handbook 2024</h4>
+                        <p>Academic · PDF · 2024</p>
+                    </div>
+                    <span class="verified">Sample</span>
+                </div>
+
+                <div class="document">
+                    <div class="doc-icon">📄</div>
+                    <div class="document-info">
+                        <h4>Examination Rules 2023</h4>
+                        <p>Examination · PDF · 2023</p>
+                    </div>
+                    <span class="verified">Sample</span>
+                </div>
+
+                <div class="document">
+                    <div class="doc-icon">📄</div>
+                    <div class="document-info">
+                        <h4>Examination Rules 2022</h4>
+                        <p>Examination · PDF · 2022</p>
+                    </div>
+                    <span class="verified">Sample</span>
+                </div>
+
+                <div class="document">
+                    <div class="doc-icon">📝</div>
+                    <div class="document-info">
+                        <h4>CSE Department Policy</h4>
+                        <p>Department · DOCX</p>
+                    </div>
+                    <span class="verified">Sample</span>
+                </div>
+
+                <div class="document">
+                    <div class="doc-icon">🌐</div>
+                    <div class="document-info">
+                        <h4>Internal Staff Policy</h4>
+                        <p>Administration · HTML</p>
+                    </div>
+                    <span class="verified">Sample</span>
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-heading">
+                    <h3>⚙️ Core Technologies</h3>
+                </div>
+
+                <div class="feature">
+                    <strong>🔗 Retrieval-Augmented Generation</strong>
+                    <p>Combines document retrieval with language model responses.</p>
+                </div>
+
+                <div class="feature">
+                    <strong>🗄️ ChromaDB</strong>
+                    <p>Persistent vector storage and semantic similarity search.</p>
+                </div>
+
+                <div class="feature">
+                    <strong>🧠 LangGraph</strong>
+                    <p>Structured retrieve, personalize and respond workflow.</p>
+                </div>
+
+                <div class="feature">
+                    <strong>🤖 Groq LLM</strong>
+                    <p>Language model inference through an OpenAI-compatible API.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- DOCUMENTS PAGE -->
+
+<section class="page" id="documents">
+
+    <div class="page-intro">
+        <h2>📚 Document Knowledge Base</h2>
+        <p>Explore the supported document formats and ingestion workflow.</p>
+    </div>
+
+    <div class="card">
+
+        <div class="card-heading">
+            <h3>Supported Document Formats</h3>
+            <span class="tag">4 formats</span>
+        </div>
+
+        <div class="document">
+            <div class="doc-icon">📕</div>
+            <div class="document-info">
+                <h4>PDF Documents</h4>
+                <p>PyMuPDF extraction with OCR fallback</p>
+            </div>
+        </div>
+
+        <div class="document">
+            <div class="doc-icon">📝</div>
+            <div class="document-info">
+                <h4>DOCX Documents</h4>
+                <p>Python-docx document processing</p>
+            </div>
+        </div>
+
+        <div class="document">
+            <div class="doc-icon">🌐</div>
+            <div class="document-info">
+                <h4>HTML Documents</h4>
+                <p>BeautifulSoup and lxml parsing</p>
+            </div>
+        </div>
+
+        <div class="document">
+            <div class="doc-icon">📄</div>
+            <div class="document-info">
+                <h4>HTM Documents</h4>
+                <p>HTML document processing</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h3>Document Processing Pipeline</h3>
+        <div class="feature">
+            <strong>01. Document Upload</strong>
+            <p>Accept supported university document formats.</p>
+        </div>
+        <div class="feature">
+            <strong>02. Text Extraction</strong>
+            <p>Extract text and perform OCR when necessary.</p>
+        </div>
+        <div class="feature">
+            <strong>03. Chunking</strong>
+            <p>Split text into 800-character chunks with 150-character overlap.</p>
+        </div>
+        <div class="feature">
+            <strong>04. Embedding and Storage</strong>
+            <p>Generate embeddings and store document chunks in ChromaDB.</p>
+        </div>
+        <div class="feature">
+            <strong>05. Retrieval</strong>
+            <p>Retrieve relevant document chunks for student queries.</p>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- CONTRIBUTOR PAGE -->
+
+<section class="page" id="contributor">
+
+    <div class="page-intro">
+        <h2>📤 Student Contributor Portal</h2>
+        <p>Preview of the university document contribution workflow.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-heading">
+            <h3>Submit University Documents</h3>
+            <span class="tag">UI Preview</span>
+        </div>
+
+        <p style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:18px;">
+            Student contributors can submit PDF and DOCX documents.
+            The backend performs metadata classification and AI-assisted
+            governance checks before admin approval.
+        </p>
+
+        <label for="upload-demo" style="font-size:12px;">Choose a document (frontend preview)</label>
+        <input type="file" id="upload-demo" accept=".pdf,.docx"
+        style="display:block;margin:15px 0;color:var(--muted);font-size:12px;max-width:100%;">
+
+        <button class="action-btn" id="upload-btn">Preview Submission</button>
+
+        <p id="upload-message" style="margin-top:15px;font-size:12px;color:var(--cyan);"></p>
+    </div>
+
+    <div class="card">
+        <h3>Contribution Workflow</h3>
+
+        <div class="feature">
+            <strong>01. Document Submission</strong>
+            <p>Contributor uploads a supported document.</p>
+        </div>
+
+        <div class="feature">
+            <strong>02. AI Classification</strong>
+            <p>Extract metadata and generate document summaries.</p>
+        </div>
+
+        <div class="feature">
+            <strong>03. Governance Audit</strong>
+            <p>Check document quality and potential issues.</p>
+        </div>
+
+        <div class="feature">
+            <strong>04. Admin Approval</strong>
+            <p>Pending documents are reviewed before publication.</p>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- ADMIN PAGE -->
+
+<section class="page" id="admin">
+
+    <div class="page-intro">
+        <h2>🛠️ Administration Panel</h2>
+        <p>Preview of document governance and knowledge base management.</p>
+    </div>
+
+    <div class="demo-notice">
+        This is a visual preview. Admin authentication and management actions
+        are available only through the Python application.
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="icon">🗄️</div>
+            <h3>ChromaDB</h3>
+            <p>Vector database</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon">🛡️</div>
+            <h3>3 Tiers</h3>
+            <p>Upload integrity checks</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon">🔄</div>
+            <h3>Versioning</h3>
+            <p>Document lifecycle</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon">📋</div>
+            <h3>Audit</h3>
+            <p>Governance monitoring</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Document Governance</h3>
+
+        <div class="feature">
+            <strong>Tier 1 — Exact Duplicate Detection</strong>
+            <p>Checks high-similarity duplicate documents before ingestion.</p>
+        </div>
+
+        <div class="feature">
+            <strong>Tier 2 — Similar Topic Overlap</strong>
+            <p>Identifies overlapping content from other documents.</p>
+        </div>
+
+        <div class="feature">
+            <strong>Tier 3 — AI Contradiction Audit</strong>
+            <p>Uses LLM-assisted checks to identify conflicting information.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Administration Capabilities</h3>
+        <div class="feature">
+            <strong>Document Approval</strong>
+            <p>Approve or reject pending contributions.</p>
+        </div>
+        <div class="feature">
+            <strong>Version Management</strong>
+            <p>Supersede and roll back document versions.</p>
+        </div>
+        <div class="feature">
+            <strong>Knowledge Base Maintenance</strong>
+            <p>Manage documents, metadata and duplicate detection.</p>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- ARCHITECTURE PAGE -->
+
+<section class="page" id="architecture">
+
+    <div class="page-intro">
+        <h2>🧠 System Architecture</h2>
+        <p>Overview of the University Knowledge Base RAG pipeline.</p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:20px;">RAG Architecture</h3>
+
+        <div class="feature">
+            <strong>📄 1. University Documents</strong>
+            <p>PDF, DOCX, HTML and HTM files.</p>
+        </div>
+
+        <div class="feature">
+            <strong>⬇️ 2. Document Ingestion</strong>
+            <p>Text extraction, OCR fallback and chunking.</p>
+        </div>
+
+        <div class="feature">
+            <strong>🔢 3. Embedding Generation</strong>
+            <p>Sentence Transformers embedding model.</p>
+        </div>
+
+        <div class="feature">
+            <strong>🗄️ 4. ChromaDB Vector Store</strong>
+            <p>Persistent vector storage and metadata filtering.</p>
+        </div>
+
+        <div class="feature">
+            <strong>🔍 5. University Retriever</strong>
+            <p>Retrieve relevant verified and active public documents.</p>
+        </div>
+
+        <div class="feature">
+            <strong>🧠 6. LangGraph Student Agent</strong>
+            <p>Retrieve → Personalize → Respond.</p>
+        </div>
+
+        <div class="feature">
+            <strong>🤖 7. Groq LLM</strong>
+            <p>Generate natural language answers using retrieved context.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Technology Stack</h3>
+        <div class="quick-questions">
+            <button>Python</button>
+            <button>Streamlit</button>
+            <button>ChromaDB</button>
+            <button>LangChain</button>
+            <button>LangGraph</button>
+            <button>Groq</button>
+            <button>Sentence Transformers</button>
+            <button>Pydantic</button>
+            <button>PyMuPDF</button>
+        </div>
+    </div>
+
+</section>
+
+
+<footer>
+    <p>University Knowledge Base (UKB) | AI-Powered University Information System</p>
+    <p style="margin-top:8px;">
+        Built with Python, RAG, ChromaDB, LangGraph and Streamlit.
+    </p>
+    <p style="margin-top:10px;">
+        <a href="https://github.com/gowthamvanjimuthu-cyber/University_kb"
+           target="_blank" rel="noopener noreferrer">
+            View GitHub Repository ↗
+        </a>
+    </p>
+    <p style="margin-top:8px;">© 2026 University KB Project</p>
+</footer>
+
+</div>
+</main>
+</div>
+
+
+<script>
+
+// NAVIGATION
+
+const navButtons = document.querySelectorAll(".nav-btn");
+const pages = document.querySelectorAll(".page");
+
+const titles = {
+    student: "Student Knowledge Assistant",
+    documents: "Document Knowledge Base",
+    contributor: "Student Contributor Portal",
+    admin: "Administration Panel",
+    architecture: "System Architecture"
+};
+
+navButtons.forEach(button => {
+    button.addEventListener("click", () => {
+
+        const target = button.dataset.page;
+
+        navButtons.forEach(btn => btn.classList.remove("active"));
+        pages.forEach(page => page.classList.remove("active"));
+
+        button.classList.add("active");
+        document.getElementById(target).classList.add("active");
+
+        document.getElementById("top-title").textContent = titles[target];
+
+    });
+});
+
+
+// CHAT DEMO
+
+const chatForm = document.getElementById("chat-form");
+const userInput = document.getElementById("user-input");
+const messages = document.getElementById("messages");
+
+function addMessage(text, sender) {
+
+    const message = document.createElement("div");
+    message.className = "message " + sender;
+
+    const icon = document.createElement("div");
+    icon.className = "message-icon";
+    icon.textContent = sender === "user" ? "👤" : "🤖";
+
+    const body = document.createElement("div");
+    body.className = "message-body";
+
+    // Use textContent to safely display user input.
+    body.textContent = text;
+
+    message.appendChild(icon);
+    message.appendChild(body);
+
+    messages.appendChild(message);
+
+    messages.scrollTop = messages.scrollHeight;
+}
+
+
+function demoAnswer(question) {
+
+    const q = question.toLowerCase();
+
+    if (q.includes("scholarship")) {
+        return "Scholarship information is a supported knowledge topic in this project. In the live application, the UniversityRetriever retrieves relevant verified university documents. This frontend demonstration does not access the actual document database.";
+    }
+
+    if (q.includes("exam") || q.includes("examination")) {
+        return "The project includes examination-related circulars, including sample documents for 2022 and 2023. The actual examination rules must be retrieved from the connected verified university knowledge base.";
+    }
+
+    if (q.includes("policy")) {
+        return "The University Knowledge Base supports university handbooks, department policies and internal policy documents. In the live RAG system, relevant chunks are retrieved using ChromaDB.";
+    }
+
+    if (q.includes("document") || q.includes("verification")) {
+        return "The document governance workflow includes duplicate detection, similar-topic checks and an AI contradiction audit. Contributors submit documents for administrator review before publication.";
+    }
+
+    if (q.includes("architecture") || q.includes("rag")) {
+        return "The system follows a RAG workflow: document ingestion, text extraction, chunking, embeddings, ChromaDB retrieval and LangGraph-based response generation using Groq.";
+    }
+
+    return "This is the University Knowledge Base frontend demonstration. Your question would normally be processed by the Python StudentAgent, which retrieves relevant verified documents using ChromaDB and generates an answer through Groq. Live retrieval is not connected in this demo.";
+}
+
+
+chatForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const question = userInput.value.trim();
+
+    if (!question) return;
+
+    addMessage(question, "user");
+
+    userInput.value = "";
+
+    const answer = demoAnswer(question);
+
+    addMessage(answer, "bot");
+
+});
+
+
+// QUICK QUESTIONS
+
+document.querySelectorAll("[data-question]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const question = button.dataset.question;
+
+        addMessage(question, "user");
+
+        addMessage(demoAnswer(question), "bot");
+
+    });
+
+});
+
+
+// CONTRIBUTOR UPLOAD PREVIEW
+
+document.getElementById("upload-btn").addEventListener("click", () => {
+
+    const fileInput = document.getElementById("upload-demo");
+    const output = document.getElementById("upload-message");
+
+    const file = fileInput.files[0];
+
+    if (!file) {
+        output.textContent = "Please choose a PDF or DOCX file first.";
+        return;
+    }
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    if (!["pdf", "docx"].includes(extension)) {
+        output.textContent = "Only PDF and DOCX files are supported.";
+        return;
+    }
+
+    output.textContent =
+        "Demo only: " + file.name +
+        " selected successfully. Actual document ingestion requires the Python backend.";
+
+});
+
+</script>
+
+</body>
+</html>
